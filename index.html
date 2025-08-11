@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard do Herói - Classificador de Nível</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="color-scheme" content="light dark">
+  <style>
+    /* fallback para quem estiver sem Tailwind (mantém algo legível) */
+    :root { color-scheme: light dark; }
+    .gradient-bg { background: radial-gradient(80% 60% at 50% 0%, rgba(59,130,246,0.18), rgba(147,51,234,0.14) 50%, transparent 70%); }
+  </style>
+</head>
+<body class="min-h-dvh bg-slate-950 text-slate-100 antialiased">
+  <div class="gradient-bg fixed inset-0 -z-10"></div>
+
+  <!-- Container -->
+  <main class="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">
+    <!-- Header -->
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Dashboard do Herói</h1>
+        <p class="text-slate-300">Classificador de nível baseado em XP</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center rounded-full bg-indigo-600/20 px-3 py-1 text-indigo-300 text-sm">
+          v1.0
+        </span>
+      </div>
+    </header>
+
+    <!-- Grid -->
+    <section class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+      <!-- Card principal -->
+      <article class="lg:col-span-2 rounded-2xl border border-white/10 bg-white/5 backdrop-blur p-5 sm:p-6 shadow-xl shadow-black/20">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 id="hero-name" class="text-xl sm:text-2xl font-semibold">Jhonatan The Great</h2>
+            <p class="text-slate-300">ID #001 • Reino de Eldoria</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-slate-400">Nível atual</span>
+            <span id="hero-level" class="inline-flex items-center rounded-xl bg-emerald-500/20 text-emerald-300 px-3 py-1 font-semibold">—</span>
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+            <p class="text-xs uppercase tracking-wide text-slate-400">XP atual</p>
+            <p id="xp-current" class="mt-1 text-2xl font-bold">—</p>
+          </div>
+          <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+            <p class="text-xs uppercase tracking-wide text-slate-400">Próximo nível</p>
+            <p id="next-level" class="mt-1 text-xl font-semibold">—</p>
+          </div>
+          <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+            <p class="text-xs uppercase tracking-wide text-slate-400">XP p/ próximo</p>
+            <p id="xp-to-next" class="mt-1 text-xl font-semibold">—</p>
+          </div>
+          <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+            <p class="text-xs uppercase tracking-wide text-slate-400">Faixa atual</p>
+            <p id="range" class="mt-1 text-sm">—</p>
+          </div>
+        </div>
+
+        <!-- Barra de progresso -->
+        <div class="mt-6">
+          <div class="flex justify-between text-xs text-slate-400">
+            <span id="range-min">0</span>
+            <span id="range-max">0</span>
+          </div>
+          <div class="mt-2 h-3 w-full rounded-full bg-slate-800 overflow-hidden">
+            <div id="progress" class="h-3 w-0 rounded-full bg-gradient-to-r from-indigo-400 via-fuchsia-400 to-emerald-400 transition-[width] duration-700"></div>
+          </div>
+          <p class="mt-2 text-xs text-slate-400">Progresso dentro da faixa do nível atual</p>
+        </div>
+
+        <!-- Ações -->
+        <div class="mt-6 flex flex-col sm:flex-row gap-3">
+          <label class="flex-1 inline-flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+            <span class="text-slate-300 text-sm">Ajustar XP</span>
+            <input id="xp-input" type="number" min="0" max="999999" class="flex-1 bg-transparent outline-none text-slate-100 placeholder:text-slate-500" placeholder="Digite um novo XP e aplique" />
+          </label>
+          <button id="apply-xp" class="rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 px-4 py-2 font-semibold shadow shadow-black/30">Aplicar</button>
+          <button id="reset-xp" class="rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-900 px-4 py-2 font-semibold">Resetar</button>
+        </div>
+      </article>
+
+      <!-- Tabela de níveis -->
+      <aside class="rounded-2xl border border-white/10 bg-white/5 backdrop-blur p-5 sm:p-6">
+        <h3 class="text-lg font-semibold">Tabela de Classificação</h3>
+        <ul class="mt-4 space-y-2 text-sm">
+          <li class="flex items-center justify-between rounded-lg border border-white/10 bg-slate-900/40 p-3"><span>Ferro</span><span class="text-slate-400">&lt; 1.000</span></li>
+          <li class="flex items-center justify-between rounded-lg border border-white/10 bg-slate-900/40 p-3"><span>Bronze</span><span class="text-slate-400">1.001 – 2.000</span></li>
+          <li class="flex items-center justify-between rounded-lg border border-white/10 bg-slate-900/40 p-3"><span>Prata</span><span class="text-slate-400">2.001 – 5.000</span></li>
+          <li class="flex items-center justify-between rounded-lg border border-white/10 bg-slate-900/40 p-3"><span>Ouro</span><span class="text-slate-400">5.001 – 7.000</span></li>
+          <li class="flex items-center justify-between rounded-lg border border-white/10 bg-slate-900/40 p-3"><span>Platina</span><span class="text-slate-400">7.001 – 8.000</span></li>
+          <li class="flex items-center justify-between rounded-lg border border-white/10 bg-slate-900/40 p-3"><span>Ascendente</span><span class="text-slate-400">8.001 – 9.000</span></li>
+          <li class="flex items-center justify-between rounded-lg border border-white/10 bg-slate-900/40 p-3"><span>Imortal</span><span class="text-slate-400">9.001 – 10.000</span></li>
+          <li class="flex items-center justify-between rounded-lg border border-white/10 bg-slate-900/40 p-3"><span>Radiante</span><span class="text-slate-400">≥ 10.001</span></li>
+        </ul>
+      </aside>
+    </section>
+
+    <!-- Rodapé -->
+    <footer class="mt-8 text-center text-xs text-slate-500">
+      Feito para o desafio da DIO • Responsivo • Clean • Sem dependências além do Tailwind CDN
+    </footer>
+  </main>
+
+  <script>
+    // --------- Configuração inicial ---------
+    const hero = {
+      nome: "Jhonatan The Great",
+      xp: 6280
+    };
+
+    // Faixas e rótulos
+    const levels = [
+      { nome: "Ferro", max: 999, min: 0 },
+      { nome: "Bronze", min: 1001, max: 2000 },
+      { nome: "Prata", min: 2001, max: 5000 },
+      { nome: "Ouro", min: 5001, max: 7000 },
+      { nome: "Platina", min: 7001, max: 8000 },
+      { nome: "Ascendente", min: 8001, max: 9000 },
+      { nome: "Imortal", min: 9001, max: 10000 },
+      { nome: "Radiante", min: 10001, max: Infinity }
+    ];
+
+    function classificar(xp) {
+      if (xp < 1000) return levels[0];
+      for (const lvl of levels.slice(1)) {
+        if (xp >= lvl.min && xp <= lvl.max) return lvl;
+        if (lvl.max === Infinity && xp >= lvl.min) return lvl;
+      }
+      return levels[levels.length - 1];
+    }
+
+    function proximoLevelAtual(level) {
+      const idx = levels.findIndex(l => l.nome === level.nome);
+      return levels[Math.min(idx + 1, levels.length - 1)];
+    }
+
+    function atualizarUI(xpValor) {
+      const lvl = classificar(xpValor);
+      const prox = proximoLevelAtual(lvl);
+
+      // Preenche textos
+      document.getElementById('hero-name').textContent = hero.nome;
+      document.getElementById('hero-level').textContent = lvl.nome;
+      document.getElementById('xp-current').textContent = xpValor.toLocaleString('pt-BR');
+
+      // Range exibido (faixa do nível atual)
+      const faixaMin = lvl.min ?? 0;
+      const faixaMax = lvl.max === Infinity ? xpValor : lvl.max; // se infinito, usa o próprio xp
+      document.getElementById('range').textContent = `${(faixaMin || 0).toLocaleString('pt-BR')} – ${faixaMax === Infinity ? '∞' : faixaMax.toLocaleString('pt-BR')}`;
+      document.getElementById('range-min').textContent = (faixaMin || 0).toLocaleString('pt-BR');
+      document.getElementById('range-max').textContent = (faixaMax === Infinity ? '∞' : faixaMax.toLocaleString('pt-BR'));
+
+      // Progresso na faixa
+      let progressPercent = 100;
+      let xpRestanteTexto = '—';
+      let proxNome = '—';
+
+      if (faixaMax !== Infinity) {
+        const base = Math.max(0, xpValor - faixaMin);
+        const total = Math.max(1, faixaMax - faixaMin);
+        progressPercent = Math.min(100, Math.max(0, (base / total) * 100));
+        // XP para próximo nível
+        const falta = Math.max(0, faixaMax - xpValor + 1); // +1 para fechar a faixa inclusiva
+        xpRestanteTexto = falta.toLocaleString('pt-BR');
+        proxNome = prox.nome;
+      } else {
+        // Já é Radiante
+        progressPercent = 100;
+        xpRestanteTexto = '0';
+        proxNome = '—';
+      }
+
+      document.getElementById('progress').style.width = progressPercent + '%';
+      document.getElementById('xp-to-next').textContent = xpRestanteTexto;
+      document.getElementById('next-level').textContent = proxNome;
+    }
+
+    // Inicializa
+    atualizarUI(hero.xp);
+
+    // Controles
+    document.getElementById('apply-xp').addEventListener('click', () => {
+      const val = Number(document.getElementById('xp-input').value);
+      if (Number.isFinite(val) && val >= 0) {
+        hero.xp = Math.floor(val);
+        atualizarUI(hero.xp);
+      }
+    });
+
+    document.getElementById('reset-xp').addEventListener('click', () => {
+      hero.xp = 6280;
+      document.getElementById('xp-input').value = '';
+      atualizarUI(hero.xp);
+    });
+  </script>
+</body>
+</html>
